@@ -370,10 +370,13 @@ def analyze(code: str, issuer: str, network: str = "mainnet",
     liquidity += min(30, int(10 * math.log10(trustlines + 1))) if trustlines else 0
     liquidity += min(30, int(8 * math.log10(pool_xlm + 1))) if pool_xlm else 0
     liquidity += min(20, len(bids))  # bid depth levels
-    if sim["fully_exitable"] and (sim["slippage_pct_vs_spot"] or 99) < 2:
+    slippage = sim["slippage_pct_vs_spot"]
+    if sim["fully_exitable"] and slippage is not None and slippage < 2:
         liquidity += 20
-    elif sim["fully_exitable"]:
+    elif sim["fully_exitable"] and slippage is not None and slippage < 10:
         liquidity += 10
+    # A fully-fillable exit at >10% slippage earns no bonus: the expanded
+    # benchmark (CETES, 24 Dec 2026) showed 40.8% slippage scoring ALLOW.
     liquidity = max(0, min(100, liquidity))
 
     if trustlines < 100:
@@ -385,6 +388,10 @@ def analyze(code: str, issuer: str, network: str = "mainnet",
     elif not sim["fully_exitable"]:
         findings.append(Finding("THIN_EXIT", "warn",
             f"Selling {sell_amount:g} units cannot fully fill on SDEX and AMM output is poor."))
+    if slippage is not None and slippage > 10:
+        findings.append(Finding("HIGH_SLIPPAGE", "warn",
+            f"Exit simulation slippage is {slippage:g}% vs spot at "
+            f"{sell_amount:g} units; you can leave, but at a steep discount."))
     if pools and max(pool_trustlines or [0]) <= 2:
         findings.append(Finding("LP_CONCENTRATED", "warn",
             "Largest XLM pool has <=2 LP trustlines; one LP can pull the liquidity."))
@@ -396,7 +403,7 @@ def analyze(code: str, issuer: str, network: str = "mainnet",
     severities = {f.severity for f in findings}
     if "deny" in severities or control < 35 or liquidity < 15:
         verdict = "deny"
-    elif control < 70 or liquidity < 50:
+    elif control < 70 or liquidity < 50 or (slippage is not None and slippage > 10):
         # Warn findings on an otherwise strong asset (e.g. a regulated
         # stablecoin's revocable flag) are reported, not gated: the scores
         # already price them in.

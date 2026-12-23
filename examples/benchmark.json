@@ -1,0 +1,638 @@
+{
+  "generated_at": "2026-12-23T17:09:35.325786+00:00",
+  "sell_amount": 1000,
+  "method": "expected labeled before run; newer-row issuers = top by trustlines via impersonation_scan at run time",
+  "known_issuers_registry": {
+    "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN": "circle.com",
+    "EURC:GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2": "circle.com",
+    "PYUSD:GDQE7IXJ4HUHV6RQHIUPRJSEZE4DRS5WY577O2FY6YQ5LVWZ7JZTU2V5": "token-metadata.paxos.com"
+  },
+  "rows": [
+    {
+      "label": "USDC (Circle)",
+      "asset": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+      "network": "mainnet",
+      "expected": "allow",
+      "expected_why": "identified, TOML-verified, deep market",
+      "issuer_control_score": 85,
+      "exit_liquidity_score": 100,
+      "verdict": "allow",
+      "match": true,
+      "ledger": 66150858,
+      "reason_codes": [
+        "AUTH_REVOCABLE",
+        "TOML_VERIFIED",
+        "KNOWN_ISSUER",
+        "ISSUER_LOCKED"
+      ],
+      "facts": {
+        "trustlines_authorized": 2647394,
+        "supply_authorized": 302988885.4293709,
+        "flags": {
+          "auth_required": false,
+          "auth_revocable": true,
+          "auth_immutable": false,
+          "auth_clawback_enabled": false
+        },
+        "home_domain": "circle.com",
+        "toml_match": true,
+        "known_issuer": true,
+        "signers": 5,
+        "master_weight": 0,
+        "num_liquidity_pools": 921,
+        "num_contracts": 47569,
+        "contract_id": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+        "pool_xlm_reserve_total": 6412870.88,
+        "sdex_bid_levels": 50,
+        "sdex_ask_levels": 50
+      },
+      "exit_simulation": {
+        "sell_amount": 1000.0,
+        "spot_xlm_per_unit": 8.7810112,
+        "sdex": {
+          "filled": 1000.0,
+          "xlm_out": 8780.494,
+          "levels_walked": 3,
+          "bid_levels": 50
+        },
+        "amm": {
+          "xlm_out": 8758.4049,
+          "pool_id": "a468d41d8e9b8f3c7209651608b74b7db7ac9952dcae0cdf24871d1d9c7b0088"
+        },
+        "best_venue": "sdex",
+        "best_xlm_out": 8780.494,
+        "slippage_pct_vs_spot": 0.006,
+        "fully_exitable": true
+      }
+    },
+    {
+      "label": "EURC (Circle)",
+      "asset": "EURC:GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2",
+      "network": "mainnet",
+      "expected": "allow",
+      "expected_why": "identified, TOML-verified, deep market",
+      "issuer_control_score": 85,
+      "exit_liquidity_score": 98,
+      "verdict": "allow",
+      "match": true,
+      "ledger": 66150859,
+      "reason_codes": [
+        "AUTH_REVOCABLE",
+        "TOML_VERIFIED",
+        "KNOWN_ISSUER",
+        "ISSUER_LOCKED"
+      ],
+      "facts": {
+        "trustlines_authorized": 63119,
+        "supply_authorized": 2299698.5166757,
+        "flags": {
+          "auth_required": false,
+          "auth_revocable": true,
+          "auth_immutable": false,
+          "auth_clawback_enabled": false
+        },
+        "home_domain": "circle.com",
+        "toml_match": true,
+        "known_issuer": true,
+        "signers": 5,
+        "master_weight": 0,
+        "num_liquidity_pools": 117,
+        "num_contracts": 158,
+        "contract_id": "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV",
+        "pool_xlm_reserve_total": 3357.91,
+        "sdex_bid_levels": 50,
+        "sdex_ask_levels": 45
+      },
+      "exit_simulation": {
+        "sell_amount": 1000.0,
+        "spot_xlm_per_unit": 9.3304526,
+        "sdex": {
+          "filled": 1000.0,
+          "xlm_out": 9297.9551,
+          "levels_walked": 3,
+          "bid_levels": 50
+        },
+        "amm": {
+          "xlm_out": 2471.3758,
+          "pool_id": "5af87fae05b76e76c423fc1cc592a45828a0773afea0ba0e12aa92a58bfbb4e3"
+        },
+        "best_venue": "sdex",
+        "best_xlm_out": 9297.9551,
+        "slippage_pct_vs_spot": 0.348,
+        "fully_exitable": true
+      }
+    },
+    {
+      "label": "PYUSD (Paxos)",
+      "asset": "PYUSD:GDQE7IXJ4HUHV6RQHIUPRJSEZE4DRS5WY577O2FY6YQ5LVWZ7JZTU2V5",
+      "network": "mainnet",
+      "expected": "warn",
+      "expected_why": "clawback on an identified issuer, thinner exit",
+      "issuer_control_score": 60,
+      "exit_liquidity_score": 95,
+      "verdict": "warn",
+      "match": true,
+      "ledger": 66150861,
+      "reason_codes": [
+        "CLAWBACK_IDENTIFIED_ISSUER",
+        "AUTH_REVOCABLE",
+        "TOML_VERIFIED",
+        "KNOWN_ISSUER",
+        "SINGLE_KEY_ISSUER"
+      ],
+      "facts": {
+        "trustlines_authorized": 11900,
+        "supply_authorized": 13066854.81647,
+        "flags": {
+          "auth_required": false,
+          "auth_revocable": true,
+          "auth_immutable": false,
+          "auth_clawback_enabled": true
+        },
+        "home_domain": "token-metadata.paxos.com",
+        "toml_match": true,
+        "known_issuer": true,
+        "signers": 1,
+        "master_weight": 1,
+        "num_liquidity_pools": 50,
+        "num_contracts": 96,
+        "contract_id": "CCCRWH6Q3FNP3I2I57BDLM5AFAT7O6OF6GKQOC6SSJNDAVRZ57SPHGU2",
+        "pool_xlm_reserve_total": 1465.05,
+        "sdex_bid_levels": 50,
+        "sdex_ask_levels": 32
+      },
+      "exit_simulation": {
+        "sell_amount": 1000.0,
+        "spot_xlm_per_unit": 8.1524243,
+        "sdex": {
+          "filled": 1000.0,
+          "xlm_out": 8152.4243,
+          "levels_walked": 1,
+          "bid_levels": 50
+        },
+        "amm": {
+          "xlm_out": 1255.5495,
+          "pool_id": "02002cb976154f8afc010425aa66b74f26a4269485b652001be9dd75d0aa3c42"
+        },
+        "best_venue": "sdex",
+        "best_xlm_out": 8152.4243,
+        "slippage_pct_vs_spot": 0.0,
+        "fully_exitable": true
+      }
+    },
+    {
+      "label": "USDC look-alike (top non-known issuer)",
+      "asset": "USDC:GAVU7F5JQFKGWNJXAEML466TBS6J6APVWRWOVN5KWOTPBPMRFJF2NX5Y",
+      "network": "mainnet",
+      "expected": "deny",
+      "expected_why": "same code, wrong issuer, no real exit",
+      "issuer_control_score": 75,
+      "exit_liquidity_score": 30,
+      "verdict": "deny",
+      "match": true,
+      "ledger": 66150862,
+      "reason_codes": [
+        "TOML_MISMATCH",
+        "SINGLE_KEY_ISSUER",
+        "NO_EXIT",
+        "SUPPLY_TRUSTLINE_MISMATCH"
+      ],
+      "facts": {
+        "trustlines_authorized": 3564,
+        "supply_authorized": 169016836671401.12,
+        "flags": {
+          "auth_required": false,
+          "auth_revocable": false,
+          "auth_immutable": false,
+          "auth_clawback_enabled": false
+        },
+        "home_domain": "lobstr.co",
+        "toml_match": false,
+        "known_issuer": false,
+        "signers": 1,
+        "master_weight": 1,
+        "num_liquidity_pools": 0,
+        "num_contracts": 0,
+        "contract_id": null,
+        "pool_xlm_reserve_total": 0,
+        "sdex_bid_levels": 0,
+        "sdex_ask_levels": 12
+      },
+      "exit_simulation": {
+        "sell_amount": 1000.0,
+        "spot_xlm_per_unit": null,
+        "sdex": {
+          "filled": 0.0,
+          "xlm_out": 0.0,
+          "levels_walked": 0,
+          "bid_levels": 0
+        },
+        "amm": {
+          "xlm_out": 0.0,
+          "pool_id": null
+        },
+        "best_venue": null,
+        "best_xlm_out": 0.0,
+        "slippage_pct_vs_spot": null,
+        "fully_exitable": false
+      }
+    },
+    {
+      "label": "TRAP (testnet, ours)",
+      "asset": "TRAP:GCBTSSXMGUML5GJG6JA4GYWQODLQUYHTYK235ZUHBEBLBEV3Z5GSWSAR",
+      "network": "testnet",
+      "expected": "deny",
+      "expected_why": "anonymous clawback issuer, no market",
+      "issuer_control_score": 15,
+      "exit_liquidity_score": 3,
+      "verdict": "deny",
+      "match": true,
+      "ledger": 6404415,
+      "reason_codes": [
+        "CLAWBACK_ANONYMOUS_ISSUER",
+        "AUTH_REVOCABLE",
+        "NO_HOME_DOMAIN",
+        "SINGLE_KEY_ISSUER",
+        "FEW_TRUSTLINES",
+        "NO_EXIT"
+      ],
+      "facts": {
+        "trustlines_authorized": 1,
+        "supply_authorized": 1000000.0,
+        "flags": {
+          "auth_required": false,
+          "auth_revocable": true,
+          "auth_immutable": false,
+          "auth_clawback_enabled": true
+        },
+        "home_domain": null,
+        "toml_match": false,
+        "known_issuer": false,
+        "signers": 1,
+        "master_weight": 1,
+        "num_liquidity_pools": 0,
+        "num_contracts": 0,
+        "contract_id": null,
+        "pool_xlm_reserve_total": 0,
+        "sdex_bid_levels": 0,
+        "sdex_ask_levels": 0
+      },
+      "exit_simulation": {
+        "sell_amount": 1000.0,
+        "spot_xlm_per_unit": null,
+        "sdex": {
+          "filled": 0.0,
+          "xlm_out": 0.0,
+          "levels_walked": 0,
+          "bid_levels": 0
+        },
+        "amm": {
+          "xlm_out": 0.0,
+          "pool_id": null
+        },
+        "best_venue": null,
+        "best_xlm_out": 0.0,
+        "slippage_pct_vs_spot": null,
+        "fully_exitable": false
+      }
+    },
+    {
+      "label": "AQUA (community/DeFi)",
+      "asset": "AQUA:GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA",
+      "network": "mainnet",
+      "expected": "allow",
+      "expected_why": "large community asset, no clawback/revocable flags",
+      "issuer_control_score": 100,
+      "exit_liquidity_score": 100,
+      "verdict": "allow",
+      "match": true,
+      "ledger": 66150865,
+      "reason_codes": [
+        "TOML_VERIFIED",
+        "ISSUER_LOCKED"
+      ],
+      "facts": {
+        "trustlines_authorized": 192135,
+        "supply_authorized": 79957232269.38235,
+        "flags": {
+          "auth_required": false,
+          "auth_revocable": false,
+          "auth_immutable": false,
+          "auth_clawback_enabled": false
+        },
+        "home_domain": "aqua.network",
+        "toml_match": true,
+        "known_issuer": false,
+        "signers": 1,
+        "master_weight": 0,
+        "num_liquidity_pools": 1297,
+        "num_contracts": 314,
+        "contract_id": "CAUIKL3IYGMERDRUN6YSCLWVAKIFG5Q4YJHUKM4S4NJZQIA3BAS6OJPK",
+        "pool_xlm_reserve_total": 453256.48,
+        "sdex_bid_levels": 50,
+        "sdex_ask_levels": 50
+      },
+      "exit_simulation": {
+        "sell_amount": 1000.0,
+        "spot_xlm_per_unit": 0.0016389,
+        "sdex": {
+          "filled": 1000.0,
+          "xlm_out": 1.6345,
+          "levels_walked": 4,
+          "bid_levels": 50
+        },
+        "amm": {
+          "xlm_out": 1.6377,
+          "pool_id": "59fa1dc57433dcfbd2db7319d26cb3da1f28f2d8095a3ec36ad4ef9cadb0013e"
+        },
+        "best_venue": "amm",
+        "best_xlm_out": 1.6377,
+        "slippage_pct_vs_spot": 0.074,
+        "fully_exitable": true
+      }
+    },
+    {
+      "label": "ARST (peso stablecoin anchor)",
+      "asset": "ARST:GCSAZVWXZKWS4XS223M5F54H2B6XPIIXZZGP7KEAIU6YSL5HDRGCI3DG",
+      "network": "mainnet",
+      "expected": "warn",
+      "expected_why": "huge trustline base but XLM exit route uncertain",
+      "issuer_control_score": 100,
+      "exit_liquidity_score": 93,
+      "verdict": "allow",
+      "match": false,
+      "ledger": 66150866,
+      "reason_codes": [
+        "TOML_VERIFIED"
+      ],
+      "facts": {
+        "trustlines_authorized": 328667,
+        "supply_authorized": 242344167.9415945,
+        "flags": {
+          "auth_required": false,
+          "auth_revocable": false,
+          "auth_immutable": false,
+          "auth_clawback_enabled": false
+        },
+        "home_domain": "pubnet-sep.latamex.com",
+        "toml_match": true,
+        "known_issuer": false,
+        "signers": 6,
+        "master_weight": 1,
+        "num_liquidity_pools": 45,
+        "num_contracts": 0,
+        "contract_id": null,
+        "pool_xlm_reserve_total": 875.7,
+        "sdex_bid_levels": 50,
+        "sdex_ask_levels": 50
+      },
+      "exit_simulation": {
+        "sell_amount": 1000.0,
+        "spot_xlm_per_unit": 0.0030157,
+        "sdex": {
+          "filled": 935.2366,
+          "xlm_out": 1.0829,
+          "levels_walked": 50,
+          "bid_levels": 50
+        },
+        "amm": {
+          "xlm_out": 3.011,
+          "pool_id": "18adc72c11a1397867c836ad2883944d2a71272090bceda8fe497da47f4a1e4a"
+        },
+        "best_venue": "amm",
+        "best_xlm_out": 3.011,
+        "slippage_pct_vs_spot": 0.157,
+        "fully_exitable": true
+      }
+    },
+    {
+      "label": "BENJI (RWA money-market style)",
+      "asset": "BENJI:GBHNGLLIE3KWGKCHIKMHJ5HVZHYIK7WTBE4QF5PLAKL4CJGSEU7HZIW5",
+      "network": "mainnet",
+      "expected": "warn",
+      "expected_why": "auth_required+revocable+clawback, small holder base",
+      "issuer_control_score": 60,
+      "exit_liquidity_score": 30,
+      "verdict": "deny",
+      "match": false,
+      "ledger": 66150867,
+      "reason_codes": [
+        "CLAWBACK_IDENTIFIED_ISSUER",
+        "AUTH_REVOCABLE",
+        "AUTH_REQUIRED",
+        "TOML_VERIFIED",
+        "ISSUER_LOCKED",
+        "NO_EXIT"
+      ],
+      "facts": {
+        "trustlines_authorized": 1415,
+        "supply_authorized": 1045417077.6833268,
+        "flags": {
+          "auth_required": true,
+          "auth_revocable": true,
+          "auth_immutable": false,
+          "auth_clawback_enabled": true
+        },
+        "home_domain": "www.franklintempleton.com",
+        "toml_match": true,
+        "known_issuer": false,
+        "signers": 15,
+        "master_weight": 0,
+        "num_liquidity_pools": 0,
+        "num_contracts": 0,
+        "contract_id": "CCDSDPD7FXB74PFB2SYCHGQRWLXQRYRTQSPCVSRJ7FAOLOUGWEYAXQ7A",
+        "pool_xlm_reserve_total": 0,
+        "sdex_bid_levels": 0,
+        "sdex_ask_levels": 0
+      },
+      "exit_simulation": {
+        "sell_amount": 1000.0,
+        "spot_xlm_per_unit": null,
+        "sdex": {
+          "filled": 0.0,
+          "xlm_out": 0.0,
+          "levels_walked": 0,
+          "bid_levels": 0
+        },
+        "amm": {
+          "xlm_out": 0.0,
+          "pool_id": null
+        },
+        "best_venue": null,
+        "best_xlm_out": 0.0,
+        "slippage_pct_vs_spot": null,
+        "fully_exitable": false
+      }
+    },
+    {
+      "label": "CETES (RWA T-bill style)",
+      "asset": "CETES:GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
+      "network": "mainnet",
+      "expected": "warn",
+      "expected_why": "revocable+clawback, small holder base",
+      "issuer_control_score": 70,
+      "exit_liquidity_score": 70,
+      "verdict": "warn",
+      "match": true,
+      "ledger": 66150869,
+      "reason_codes": [
+        "CLAWBACK_IDENTIFIED_ISSUER",
+        "AUTH_REVOCABLE",
+        "TOML_VERIFIED",
+        "ISSUER_LOCKED",
+        "HIGH_SLIPPAGE"
+      ],
+      "facts": {
+        "trustlines_authorized": 1433,
+        "supply_authorized": 16329300.7960854,
+        "flags": {
+          "auth_required": false,
+          "auth_revocable": true,
+          "auth_immutable": false,
+          "auth_clawback_enabled": true
+        },
+        "home_domain": "etherfuse.com",
+        "toml_match": true,
+        "known_issuer": false,
+        "signers": 6,
+        "master_weight": 0,
+        "num_liquidity_pools": 52,
+        "num_contracts": 59,
+        "contract_id": "CAL6ER2TI6CTRAY6BFXWNWA7WTYXUXTQCHUBCIBU5O6KM3HJFG6Z6VXV",
+        "pool_xlm_reserve_total": 372.18,
+        "sdex_bid_levels": 40,
+        "sdex_ask_levels": 14
+      },
+      "exit_simulation": {
+        "sell_amount": 1000.0,
+        "spot_xlm_per_unit": 0.369664,
+        "sdex": {
+          "filled": 355.7762,
+          "xlm_out": 35.1684,
+          "levels_walked": 40,
+          "bid_levels": 40
+        },
+        "amm": {
+          "xlm_out": 218.7494,
+          "pool_id": "42b17d04a3545f42f096ded1ea5a74e2393316ff1e20f3644258dbf15d37d837"
+        },
+        "best_venue": "amm",
+        "best_xlm_out": 218.7494,
+        "slippage_pct_vs_spot": 40.825,
+        "fully_exitable": true
+      }
+    },
+    {
+      "label": "SHX (immutable-flag asset)",
+      "asset": "SHX:GDSTRSHXHGJ7ZIVRBXEYE5Q74XUVCUSEKEBR7UCHEUUEK72N7I7KJ6JH",
+      "network": "mainnet",
+      "expected": "allow",
+      "expected_why": "auth_immutable, large trustline base",
+      "issuer_control_score": 100,
+      "exit_liquidity_score": 100,
+      "verdict": "allow",
+      "match": true,
+      "ledger": 66150870,
+      "reason_codes": [
+        "AUTH_IMMUTABLE",
+        "TOML_VERIFIED",
+        "ISSUER_LOCKED"
+      ],
+      "facts": {
+        "trustlines_authorized": 95399,
+        "supply_authorized": 34611987945.00096,
+        "flags": {
+          "auth_required": false,
+          "auth_revocable": false,
+          "auth_immutable": true,
+          "auth_clawback_enabled": false
+        },
+        "home_domain": "stronghold.co",
+        "toml_match": true,
+        "known_issuer": false,
+        "signers": 1,
+        "master_weight": 0,
+        "num_liquidity_pools": 415,
+        "num_contracts": 89,
+        "contract_id": "CCKCKCPHYVXQD4NECBFJTFSCU2AMSJGCNG4O6K4JVRE2BLPR7WNDBQIQ",
+        "pool_xlm_reserve_total": 1981964.87,
+        "sdex_bid_levels": 50,
+        "sdex_ask_levels": 50
+      },
+      "exit_simulation": {
+        "sell_amount": 1000.0,
+        "spot_xlm_per_unit": 0.024001,
+        "sdex": {
+          "filled": 1000.0,
+          "xlm_out": 24.001,
+          "levels_walked": 2,
+          "bid_levels": 50
+        },
+        "amm": {
+          "xlm_out": 24.0627,
+          "pool_id": "ac3c3766ff4277e6074a843a46cba97a91ff1a9039a0dd0a90c7c98213745c97"
+        },
+        "best_venue": "amm",
+        "best_xlm_out": 24.0627,
+        "slippage_pct_vs_spot": -0.257,
+        "fully_exitable": true
+      }
+    },
+    {
+      "label": "BRZ (real code, tiny on Stellar)",
+      "asset": "BRZ:GABMA6FPH3OJXNTGWO7PROF7I5WPQUZOB4BLTBTP4FK6QV7HWISLIEO2",
+      "network": "mainnet",
+      "expected": "warn",
+      "expected_why": "top issuer has only ~100 trustlines; thin exit likely",
+      "issuer_control_score": 75,
+      "exit_liquidity_score": 26,
+      "verdict": "warn",
+      "match": true,
+      "ledger": 66150871,
+      "reason_codes": [
+        "TOML_MISMATCH",
+        "SINGLE_KEY_ISSUER",
+        "THIN_EXIT"
+      ],
+      "facts": {
+        "trustlines_authorized": 102,
+        "supply_authorized": 2000000000.0,
+        "flags": {
+          "auth_required": false,
+          "auth_revocable": false,
+          "auth_immutable": false,
+          "auth_clawback_enabled": false
+        },
+        "home_domain": "stellar.brztoken.io",
+        "toml_match": false,
+        "known_issuer": false,
+        "signers": 1,
+        "master_weight": 1,
+        "num_liquidity_pools": 0,
+        "num_contracts": 0,
+        "contract_id": null,
+        "pool_xlm_reserve_total": 0,
+        "sdex_bid_levels": 6,
+        "sdex_ask_levels": 0
+      },
+      "exit_simulation": {
+        "sell_amount": 1000.0,
+        "spot_xlm_per_unit": 1.1,
+        "sdex": {
+          "filled": 58.4014,
+          "xlm_out": 2.4201,
+          "levels_walked": 6,
+          "bid_levels": 6
+        },
+        "amm": {
+          "xlm_out": 0.0,
+          "pool_id": null
+        },
+        "best_venue": null,
+        "best_xlm_out": 0.0,
+        "slippage_pct_vs_spot": null,
+        "fully_exitable": false
+      }
+    }
+  ]
+}
