@@ -1,6 +1,14 @@
+<p align="center"><img src="assets/logo.png" alt="OrbitScope logo" width="160"></p>
+
 # OrbitScope
 
+[![tests](https://github.com/BangkitNovendy11/orbitscope/actions/workflows/tests.yml/badge.svg)](https://github.com/BangkitNovendy11/orbitscope/actions/workflows/tests.yml)
+
 **Can you get out, and is this asset the real one?**
+
+**Live demo (browser, no install): https://bangkitnovendy11.github.io/orbitscope/**
+
+![OrbitScope demo](assets/demo.gif)
 
 OrbitScope is a due-diligence agent for Stellar assets. Before a wallet,
 treasury, listing team, or AI agent opens a trustline or swaps into an
@@ -28,9 +36,10 @@ in exactly that form at that ledger.
 Built for **Stellar Hacks: Full Orbit** (DoraHacks), December 2026.
 Stellar shipped agent wallets, new stablecoins, and $5B+ of real-world
 assets in 2026 - and 598 different issuers currently call themselves
-"USDC" on mainnet. Trap scanners ask whether an issuer can take your
-tokens. OrbitScope asks the other half: whether you can exit, and whether
-the asset in front of you is the genuine one.
+"USDC" on mainnet (re-verified live 24 Dec 2026:
+`python -m orbitscope impersonators USDC`). Trap scanners ask whether an
+issuer can take your tokens. OrbitScope asks the other half: whether
+you can exit, and whether the asset in front of you is the genuine one.
 
 ## Proof it runs on Stellar
 
@@ -83,7 +92,10 @@ More commands:
 # MCP server for AI agents (stdio, tools: check_asset, scan_impersonators)
 .venv/bin/python -m orbitscope mcp
 
-# Tests (offline)
+# Reproduce the live benchmark table (writes examples/benchmark.json)
+.venv/bin/python scripts/benchmark.py
+
+# Tests (32, offline, also run in GitHub Actions CI)
 .venv/bin/pip install pytest && .venv/bin/python -m pytest tests -q
 ```
 
@@ -91,21 +103,42 @@ Optional env var: `ORBITSCOPE_SECRET` - a **testnet** secret key to anchor
 from your own account instead of a throwaway friendbot account. Never put
 a mainnet secret in it; anchoring is testnet-only by design.
 
-## Benchmark (live, 23 Dec 2026, mainnet ledger ~66,150,660)
+## Benchmark (live, 24 Dec 2026 WIB / 23 Dec UTC, mainnet ledger ~66,150,860)
 
-Expected verdicts were labeled before running; the tool matched all five.
-Full demo output: [`examples/demo-output.txt`](examples/demo-output.txt).
+Expected verdicts were labeled **before** running, based only on what each
+asset is. Issuers for the six newer rows were discovered live as the top
+issuer by trustlines for that code (no address hard-coded from memory).
+Sell amount is 1,000 units for every row. Full machine-readable results:
+[`examples/benchmark.json`](examples/benchmark.json); reproduce with
+`.venv/bin/python scripts/benchmark.py`. Demo output:
+[`examples/demo-output.txt`](examples/demo-output.txt).
 
-| Asset | Expected | Issuer Control | Exit Liquidity | Verdict | Why |
+| Asset | Expected | Issuer Control | Exit Liquidity | Verdict | Why (live facts) |
 |---|---|---|---|---|---|
-| USDC (Circle) | allow | 85 | 100 | **ALLOW** | TOML-verified, issuer locked, sell 1,000 -> ~8,792 XLM, 0.1% slippage |
-| EURC (Circle) | allow | 85 | 98 | **ALLOW** | TOML-verified, deep exit |
-| PYUSD (Paxos) | warn | 60 | 85 | **WARN** | Clawback on an identified issuer + 7.1% exit slippage at 1,000 units |
-| USDC look-alike (3,564 trustlines) | deny | 75 | 30 | **DENY** | TOML mismatch, no SDEX bids, no XLM pool - no way out |
+| USDC (Circle) | allow | 85 | 100 | **ALLOW** | TOML-verified (circle.com), issuer locked, 2,647,394 trustlines, sell 1,000 -> 8,780 XLM, 0.006% slippage |
+| EURC (Circle) | allow | 85 | 98 | **ALLOW** | TOML-verified, 63,119 trustlines, sell 1,000 -> 9,298 XLM, 0.35% slippage |
+| PYUSD (Paxos) | warn | 60 | 95 | **WARN** | Clawback+revocable on a TOML-verified issuer (token-metadata.paxos.com); exit itself is deep (8,152 XLM, 0% slippage) - the risk is issuer power, not liquidity |
+| USDC look-alike (top non-known issuer) | deny | 75 | 30 | **DENY** | 3,564 trustlines, home_domain lobstr.co but TOML mismatch, no SDEX bids, no XLM pool - no way out |
 | TRAP (testnet, ours) | deny | 15 | 3 | **DENY** | Anonymous clawback issuer, no home domain, no market |
+| AQUA (community/DeFi) | allow | 100 | 100 | **ALLOW** | TOML-verified (aqua.network), issuer locked, 192,135 trustlines, sell 1,000 -> 1.64 XLM via AMM, 0.07% slippage |
+| ARST (peso stablecoin anchor) | warn | 100 | 93 | **ALLOW** ⚠️ | **Mismatch, tool more permissive:** expected a thin XLM exit, but 328,667 trustlines, TOML-verified (pubnet-sep.latamex.com), AMM exit 3.01 XLM at 0.16% slippage |
+| BENJI (RWA, Franklin Templeton) | warn | 60 | 30 | **DENY** ⚠️ | **Mismatch, tool stricter:** TOML-verified (www.franklintempleton.com), issuer locked, but auth_required+revocable+clawback and *zero* SDEX bids / XLM pools - identified and real, yet no XLM exit exists, so for "can you get out?" the answer is no |
+| CETES (RWA T-bill, Etherfuse) | warn | 70 | 70 | **WARN** | Clawback+revocable on TOML-verified issuer (etherfuse.com); exit fills but at **40.8% slippage** (218.7 XLM) - `HIGH_SLIPPAGE` caps the verdict at warn |
+| SHX (Stronghold) | allow | 100 | 100 | **ALLOW** | `auth_immutable`, TOML-verified (stronghold.co), issuer locked, 95,399 trustlines, sell 1,000 -> 24.06 XLM |
+| BRZ (real code, tiny on Stellar) | warn | 75 | 26 | **WARN** | Top issuer has only 102 trustlines; home_domain stellar.brztoken.io set but its TOML does not list this code+issuer; SDEX fills only 58 of 1,000 units |
 
-Note the PYUSD row: a single blended score would hide *why* it is risky.
-The two-axis split keeps issuer power and exit quality visible separately.
+**9/11 matched the pre-labeled expectation.** The two mismatches are kept
+in the table, not cherry-picked away: ARST's exit was deeper than
+expected, and BENJI shows the two-axis split working as intended - a
+genuine, identified RWA can still be a deny *for exit purposes*.
+
+Honest footnote: the first expanded run also exposed two scoring bugs -
+0.0% slippage was treated as missing data (live USDC scored Exit 90
+instead of 100), and CETES's 40.8%-slippage exit scored ALLOW. Both are
+fixed, covered by regression tests in `tests/test_edge.py`, and the table
+above is the re-run after the fix. Note the PYUSD row too: a single
+blended score would hide *why* it is risky; the two-axis split keeps
+issuer power and exit quality visible separately.
 
 ## Who it is for
 
@@ -120,17 +153,36 @@ The two-axis split keeps issuer power and exit quality visible separately.
 
 ## How it works
 
+```mermaid
+flowchart TD
+    A["Wallet / treasury / AI agent<br/>about to trust or swap an asset"] --> B{"Entry point"}
+    B --> C["CLI<br/>check / demo / impersonators / watch"]
+    B --> D["MCP server (stdio)<br/>check_asset / scan_impersonators"]
+    B --> E["Browser demo<br/>bangkitnovendy11.github.io/orbitscope"]
+    C --> F["orbitscope/core.py<br/>two-axis scoring + exit simulation"]
+    D --> F
+    F --> G["Horizon adapter<br/>assets / accounts / order_book / liquidity_pools"]
+    F --> H["SEP-1 stellar.toml<br/>from issuer home_domain"]
+    G --> I["Issuer Control 0-100<br/>flags, signers, TOML identity"]
+    G --> J["Exit Liquidity 0-100<br/>trustlines, SDEX bids, AMM pools"]
+    H --> I
+    J --> K["Exit simulation<br/>sell N: walk bids + constant-product pools"]
+    I --> L["Verdict allow | warn | deny<br/>+ reason codes (JSON)"]
+    K --> L
+    L --> M["Canonical decision memo<br/>SHA-256 hash"]
+    M --> N["Anchored on Stellar testnet<br/>ManageData, verifiable by tx hash"]
 ```
-Horizon API (assets, accounts, order_book, liquidity_pools)
-SEP-1 stellar.toml from issuer home_domain
-        |
-        v
-orbitscope/core.py    two-axis scoring, exit simulation, impersonation scan
+
+```
+orbitscope/core.py    Horizon adapter, two-axis scoring, exit simulation,
+                      impersonation scan (all data access isolated here)
 orbitscope/cli.py     check / impersonators / demo / anchor / verify / watch / mcp
 orbitscope/anchor.py  ManageData memo-hash anchoring on testnet + verify
 orbitscope/mcp_server.py  MCP stdio server (check_asset, scan_impersonators)
+scripts/benchmark.py  reproducible live benchmark -> examples/benchmark.json
 scripts/create_testnet_trap.py  reproducible dangerous-asset fixture
-tests/                offline unit tests (scoring, simulation, MCP)
+tests/                32 offline tests (scoring, simulation, MCP, CLI gating)
+docs/index.html       live browser demo (GitHub Pages)
 ```
 
 Horizon is approaching end-of-life in favour of Stellar RPC + Portfolio
@@ -147,7 +199,9 @@ be swapped without touching scoring.
   than reported, never worse by construction of the venues checked.
 - The known-issuer registry is small (USDC/EURC/PYUSD, each verified
   against the issuer's home domain). TOML verification generalises beyond
-  it, but a first-seen legitimate issuer still needs human review.
+  it - AQUA, ARST, BENJI, CETES and SHX all verified live in the
+  benchmark above without registry entries - but a first-seen legitimate
+  issuer still needs human review.
 - Anchoring uses `ManageData` on testnet: good proof-of-existence for a
   memo, not a public registry other contracts can query. A Soroban
   registry contract (`attest` / `get_memo`) is the natural next step.
