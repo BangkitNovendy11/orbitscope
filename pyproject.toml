@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "orbitscope"
+version = "0.1.0"
+description = "Stellar asset due-diligence agent: issuer control + exit liquidity verdicts, MCP-ready, memo hashes anchored on testnet"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["stellar-sdk>=11", "requests>=2.31"]
+
+[project.scripts]
+orbitscope = "orbitscope.cli:main"
+
+[tool.setuptools]
+packages = ["orbitscope"]

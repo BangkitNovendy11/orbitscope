@@ -1,0 +1,32 @@
+== The real USDC (Circle) ==
+Asset            : USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN
+Network / ledger : mainnet / 66150665
+Issuer Control   : 85/100   (can the issuer freeze/claw back?)
+Exit Liquidity   : 100/100   (can you get out, is it the real asset?)
+Verdict          : ALLOW
+Exit simulation  : sell 1000 -> 8791.57 XLM via sdex (slippage 0.013%)
+  [warn] AUTH_REVOCABLE: Issuer can revoke trustline authorization (freeze your balance).
+  [info] TOML_VERIFIED: SEP-1 stellar.toml at circle.com lists this exact code+issuer.
+  [info] KNOWN_ISSUER: Issuer matches the known USDC issuer (circle.com).
+  [info] ISSUER_LOCKED: Master key weight is 0; issuer account is locked, supply cannot grow.
+Memo hash        : 03ffff818a0c7e1fee3344d030be60b928f9c9b1a144df1f805eae52e15d30cc
+
+== Who else calls themselves USDC? ==
+  2,647,353 trustlines  GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN  [known]
+      3,564 trustlines  GAVU7F5JQFKGWNJXAEML466TBS6J6APVWRWOVN5KWOTPBPMRFJF2NX5Y  [look-alike?]
+      2,614 trustlines  GBEO62ZYAOEKVL4WMF5Q6VYTOJQUT7H2QYRDVFO5LT4W7VQPFDWVKUHO  [look-alike?]
+      1,952 trustlines  GAGGWBSH2H3GI5ZOWCUXSXISOIKVGA33WYMHH22S7S2EGNCSRTMTST6T  [look-alike?]
+      1,948 trustlines  GCHR4LEEHSBABLPZR6CZBRCD6A2A5CWG7MWEQAGFIZH2JQP7I6UJBCHF  [look-alike?]
+
+== A look-alike USDC, same code, different issuer ==
+Asset            : USDC:GAVU7F5JQFKGWNJXAEML466TBS6J6APVWRWOVN5KWOTPBPMRFJF2NX5Y
+Network / ledger : mainnet / 66150667
+Issuer Control   : 75/100   (can the issuer freeze/claw back?)
+Exit Liquidity   : 30/100   (can you get out, is it the real asset?)
+Verdict          : DENY
+Exit simulation  : sell 1000 -> 0 XLM via None (slippage None%)
+  [warn] TOML_MISMATCH: home_domain lobstr.co set, but its stellar.toml does not list this code+issuer.
+  [warn] SINGLE_KEY_ISSUER: Single signer with low thresholds; one compromised key controls the asset.
+  [deny] NO_EXIT: No SDEX bids and no XLM liquidity pool: there is currently no way out.
+  [warn] SUPPLY_TRUSTLINE_MISMATCH: Huge issued supply against few trustlines; classic look-alike/spam pattern.
+Memo hash        : 59ab098fa805e439cd222a37c385846f0d0dc61732988058f2edadfc9162bda0

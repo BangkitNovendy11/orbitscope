@@ -1,0 +1,123 @@
+{
+  "memo": {
+    "tool": "orbitscope",
+    "version": "0.1.0",
+    "asset": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+    "network": "mainnet",
+    "ledger": 66150636,
+    "issuer_control_score": 85,
+    "exit_liquidity_score": 100,
+    "verdict": "allow",
+    "reason_codes": [
+      "AUTH_REVOCABLE",
+      "TOML_VERIFIED",
+      "KNOWN_ISSUER",
+      "ISSUER_LOCKED"
+    ],
+    "exit_simulation": {
+      "sell_amount": 1000.0,
+      "spot_xlm_per_unit": 8.8008771,
+      "sdex": {
+        "filled": 1000.0,
+        "xlm_out": 8792.3034,
+        "levels_walked": 4,
+        "bid_levels": 50
+      },
+      "amm": {
+        "xlm_out": 8788.23,
+        "pool_id": "a468d41d8e9b8f3c7209651608b74b7db7ac9952dcae0cdf24871d1d9c7b0088"
+      },
+      "best_venue": "sdex",
+      "best_xlm_out": 8792.3034,
+      "slippage_pct_vs_spot": 0.097,
+      "fully_exitable": true
+    },
+    "generated_at": "2026-12-23T16:50:00.806206+00:00"
+  },
+  "memo_hash": "d7010f20deb8f3e485f46334e718b2323bd5bb6d773a832cbe190c4452b527d8",
+  "report": {
+    "asset": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+    "network": "mainnet",
+    "ledger": 66150636,
+    "issuer_control_score": 85,
+    "exit_liquidity_score": 100,
+    "verdict": "allow",
+    "reason_codes": [
+      "AUTH_REVOCABLE",
+      "TOML_VERIFIED",
+      "KNOWN_ISSUER",
+      "ISSUER_LOCKED"
+    ],
+    "findings": [
+      {
+        "code": "AUTH_REVOCABLE",
+        "severity": "warn",
+        "message": "Issuer can revoke trustline authorization (freeze your balance)."
+      },
+      {
+        "code": "TOML_VERIFIED",
+        "severity": "info",
+        "message": "SEP-1 stellar.toml at circle.com lists this exact code+issuer."
+      },
+      {
+        "code": "KNOWN_ISSUER",
+        "severity": "info",
+        "message": "Issuer matches the known USDC issuer (circle.com)."
+      },
+      {
+        "code": "ISSUER_LOCKED",
+        "severity": "info",
+        "message": "Master key weight is 0; issuer account is locked, supply cannot grow."
+      }
+    ],
+    "facts": {
+      "trustlines_authorized": 2647354,
+      "supply_authorized": 302345487.6817909,
+      "flags": {
+        "auth_required": false,
+        "auth_revocable": true,
+        "auth_immutable": false,
+        "auth_clawback_enabled": false
+      },
+      "home_domain": "circle.com",
+      "toml_match": true,
+      "known_issuer": true,
+      "signers": 5,
+      "master_weight": 0,
+      "num_liquidity_pools": 921,
+      "num_contracts": 47565,
+      "contract_id": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "pool_xlm_reserve_total": 6423771.58,
+      "sdex_bid_levels": 50,
+      "sdex_ask_levels": 50
+    },
+    "exit_simulation": {
+      "sell_amount": 1000.0,
+      "spot_xlm_per_unit": 8.8008771,
+      "sdex": {
+        "filled": 1000.0,
+        "xlm_out": 8792.3034,
+        "levels_walked": 4,
+        "bid_levels": 50
+      },
+      "amm": {
+        "xlm_out": 8788.23,
+        "pool_id": "a468d41d8e9b8f3c7209651608b74b7db7ac9952dcae0cdf24871d1d9c7b0088"
+      },
+      "best_venue": "sdex",
+      "best_xlm_out": 8792.3034,
+      "slippage_pct_vs_spot": 0.097,
+      "fully_exitable": true
+    },
+    "memo_hash": "d7010f20deb8f3e485f46334e718b2323bd5bb6d773a832cbe190c4452b527d8"
+  },
+  "anchor": {
+    "network": "testnet",
+    "account": "GBNQOLT2IKD3I4WPGPFNX6SLZDNJXGHUP52XZEUKBXQHDNLA5FYUIPEG",
+    "data_name": "orbitscope:USDC",
+    "memo_hash": "d7010f20deb8f3e485f46334e718b2323bd5bb6d773a832cbe190c4452b527d8",
+    "tx_hash": "ae9abad07830b9167be20f8b1474c0adc38e85dfeaa9f4e21b3a6ac7ca0db124",
+    "ledger": 6404191,
+    "explorer": "https://stellar.expert/explorer/testnet/tx/ae9abad07830b9167be20f8b1474c0adc38e85dfeaa9f4e21b3a6ac7ca0db124"
+  }
+}
