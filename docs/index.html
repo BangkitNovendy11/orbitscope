@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OrbitScope — Can you get out, and is this asset the real one?</title>
+<meta name="description" content="Live browser demo of OrbitScope: two-axis due diligence for Stellar assets. Issuer Control + Exit Liquidity, verdict allow/warn/deny, exit simulation. Data straight from public Horizon, no API key.">
+<style>
+  :root{
+    --bg:#070b14; --panel:#0d1424; --panel2:#111a30; --line:#1e2a47;
+    --text:#e8eefc; --muted:#93a4c7; --accent:#5eead4; --accent2:#818cf8;
+    --allow:#34d399; --warn:#fbbf24; --deny:#f87171; --info:#7dd3fc;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1100px 520px at 75% -10%,#16264d 0,var(--bg) 55%);color:var(--text);
+       font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1020px;margin:0 auto;padding:28px 18px 56px}
+  header h1{font-size:clamp(30px,5vw,46px);margin:6px 0 4px;letter-spacing:-.02em}
+  header h1 .orbit{color:var(--accent)}
+  .tag{font-size:clamp(17px,2.6vw,22px);color:var(--text);margin:0 0 8px;font-weight:600}
+  .sub{color:var(--muted);max-width:760px;margin:0 0 14px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 22px}
+  .badge{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--muted)}
+  .badge b{color:var(--accent);font-weight:600}
+  a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+        border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 12px 34px rgba(0,0,0,.35)}
+  .card h2{margin:0 0 12px;font-size:18px}
+  .presets{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:16px}
+  button{cursor:pointer;font:inherit}
+  .preset{background:#0a1120;color:var(--text);border:1px solid var(--line);border-radius:12px;
+          padding:9px 14px;text-align:left;transition:border-color .15s,transform .15s}
+  .preset:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .preset.active{border-color:var(--accent);background:#0c1f2a}
+  .preset .name{font-weight:700;display:block}
+  .preset .hint{font-size:12px;color:var(--muted);display:block}
+  .preset .hint .exp-allow{color:var(--allow)} .preset .hint .exp-warn{color:var(--warn)} .preset .hint .exp-deny{color:var(--deny)}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+  .field{flex:1 1 320px}
+  .field.small{flex:0 1 170px}
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+  input,select{width:100%;background:#0a1120;color:var(--text);border:1px solid var(--line);
+               border-radius:10px;padding:11px 12px;font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  input:focus,select:focus{outline:2px solid var(--accent2);outline-offset:1px}
+  .run{background:var(--accent);color:#04241d;border:0;border-radius:10px;padding:12px 26px;font-weight:800}
+  .run:disabled{opacity:.55;cursor:wait}
+  .err{display:none;margin-top:14px;border:1px solid #5b2430;background:#2a0f16;color:#fecdd3;
+       border-radius:10px;padding:11px 14px;font-size:14px}
+  .status{color:var(--muted);font-size:14px;margin-top:12px;min-height:20px}
+  #result{display:none}
+  .verdict-line{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+  .asset-id{font:600 15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-all}
+  .asset-meta{color:var(--muted);font-size:13px;margin-top:3px}
+  .pill{font-weight:900;letter-spacing:.08em;border-radius:999px;padding:8px 22px;font-size:18px;border:2px solid}
+  .pill.allow{color:var(--allow);border-color:var(--allow);background:rgba(52,211,153,.09)}
+  .pill.warn{color:var(--warn);border-color:var(--warn);background:rgba(251,191,36,.09)}
+  .pill.deny{color:var(--deny);border-color:var(--deny);background:rgba(248,113,113,.09)}
+  .scores{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+  @media(max-width:640px){.scores{grid-template-columns:1fr}}
+  .score{background:#0a1120;border:1px solid var(--line);border-radius:14px;padding:16px}
+  .score .label{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+  .score .num{font-size:44px;font-weight:900;line-height:1.1}
+  .score .num small{font-size:17px;color:var(--muted);font-weight:600}
+  .score .what{color:var(--muted);font-size:13.5px;margin-top:4px}
+  .bar{height:9px;background:#16213c;border-radius:99px;margin-top:12px;overflow:hidden}
+  .bar>i{display:block;height:100%;border-radius:99px;transition:width .6s ease}
+  .sim{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:6px}
+  .sim .cell{background:#0a1120;border:1px solid var(--line);border-radius:12px;padding:13px}
+  .sim .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .sim .v{font-size:21px;font-weight:800;margin-top:2px;word-break:break-word}
+  .sim .d{font-size:13px;color:var(--muted)}
+  ul.findings{list-style:none;margin:6px 0 0;padding:0}
+  ul.findings li{padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:8px 0;background:#0a1120;font-size:14.5px}
+  .sev{font:700 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;border-radius:6px;padding:2px 7px;margin-right:8px;vertical-align:2px}
+  .sev.deny{background:rgba(248,113,113,.16);color:var(--deny)}
+  .sev.warn{background:rgba(251,191,36,.16);color:var(--warn)}
+  .sev.info{background:rgba(125,211,252,.14);color:var(--info)}
+  .code{font:700 13px ui-monospace,Menlo,Consolas,monospace}
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 22px;font-size:14px}
+  .facts div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:6px 0}
+  .facts .fk{color:var(--muted)} .facts .fv{font-family:ui-monospace,Menlo,Consolas,monospace;text-align:right;word-break:break-all}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em}
+  .t-allow{color:var(--allow);font-weight:800}.t-warn{color:var(--warn);font-weight:800}.t-deny{color:var(--deny);font-weight:800}
+  .note{color:var(--muted);font-size:13.5px}
+  details{margin-top:14px} summary{cursor:pointer;color:var(--accent);font-size:14px}
+  pre{background:#060a13;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;font-size:12.5px}
+  footer{color:var(--muted);font-size:13.5px;margin-top:30px;border-top:1px solid var(--line);padding-top:18px}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="orbit">Orbit</span>Scope</h1>
+    <p class="tag">Can you get out, and is this asset the real one?</p>
+    <p class="sub">Due diligence for Stellar assets, before a wallet, treasury, listing team, or AI agent
+      opens a trustline or swaps in. Two separate scores — <b>Issuer Control</b> (can the issuer freeze,
+      claw back, or change the rules?) and <b>Exit Liquidity</b> (can you actually leave?) — plus a concrete
+      exit simulation and a machine-readable verdict: <code>allow | warn | deny</code> with reason codes.
+      Hundreds of different issuers call themselves “USDC” on mainnet; try the look-alike below.</p>
+    <div class="badges">
+      <span class="badge"><b>Live data</b> · public Horizon, fetched by your browser</span>
+      <span class="badge">No API key · no wallet · no funds</span>
+      <span class="badge">Stellar Hacks: Full Orbit</span>
+      <span class="badge">Browser demo — full scoring in CLI / MCP</span>
+    </div>
+  </header>
+
+  <section class="card" aria-label="Run a check">
+    <h2>Check an asset</h2>
+    <div class="presets" id="presets"></div>
+    <div class="row">
+      <div class="field">
+        <label for="asset">Asset — CODE:ISSUER</label>
+        <input id="asset" spellcheck="false" autocomplete="off"
+               value="USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN">
+      </div>
+      <div class="field small">
+        <label for="network">Network</label>
+        <select id="network">
+          <option value="mainnet" selected>mainnet</option>
+          <option value="testnet">testnet</option>
+        </select>
+      </div>
+      <div class="field small">
+        <label for="amount">Sell amount (exit sim)</label>
+        <input id="amount" type="number" min="0" step="any" value="1000">
+      </div>
+      <button class="run" id="run">Check asset</button>
+    </div>
+    <div class="err" id="err" role="alert"></div>
+    <p class="status" id="status">Pick a preset or paste any <code>CODE:ISSUER</code>. The real USDC runs automatically on load.</p>
+  </section>
+
+  <section class="card" id="result" aria-live="polite">
+    <div class="verdict-line">
+      <div>
+        <div class="asset-id" id="r-asset"></div>
+        <div class="asset-meta" id="r-meta"></div>
+      </div>
+      <div class="pill" id="r-verdict"></div>
+    </div>
+
+    <div class="scores">
+      <div class="score">
+        <div class="label">Issuer Control</div>
+        <div class="num"><span id="r-control">–</span><small>/100</small></div>
+        <div class="bar"><i id="r-control-bar"></i></div>
+        <div class="what">100 = issuer can do least. Flags (clawback / revocable / required / immutable),
+          signer setup, home domain, and SEP-1 <code>stellar.toml</code> verification of the exact code+issuer.</div>
+      </div>
+      <div class="score">
+        <div class="label">Exit Liquidity</div>
+        <div class="num"><span id="r-liquidity">–</span><small>/100</small></div>
+        <div class="bar"><i id="r-liquidity-bar"></i></div>
+        <div class="what">Trustlines, SDEX bid depth, XLM pool reserves, and whether the exit simulation
+          below actually fills at low slippage.</div>
+      </div>
+    </div>
+
+    <h2 style="margin-top:24px">Exit simulation</h2>
+    <div class="sim">
+      <div class="cell"><div class="k">You sell</div><div class="v" id="s-sell">–</div><div class="d" id="s-spot"></div></div>
+      <div class="cell"><div class="k">Best exit</div><div class="v" id="s-best">–</div><div class="d" id="s-venue"></div></div>
+      <div class="cell"><div class="k">Slippage vs spot</div><div class="v" id="s-slip">–</div><div class="d" id="s-fill"></div></div>
+      <div class="cell"><div class="k">SDEX bids</div><div class="v" id="s-sdex">–</div><div class="d" id="s-sdex-d"></div></div>
+      <div class="cell"><div class="k">AMM pools vs XLM</div><div class="v" id="s-amm">–</div><div class="d" id="s-amm-d"></div></div>
+    </div>
+
+    <h2 style="margin-top:24px">Reason codes</h2>
+    <ul class="findings" id="r-findings"></ul>
+
+    <h2 style="margin-top:24px">Facts</h2>
+    <div class="facts" id="r-facts"></div>
+
+    <details>
+      <summary>Machine-readable report (JSON) — the shape an agent gates on</summary>
+      <pre id="r-json"></pre>
+    </details>
+    <p class="note" style="margin-top:14px">Browser demo: this page ports the scoring in
+      <code>orbitscope/core.py</code> and fetches Horizon + the issuer’s SEP-1 TOML directly from your browser.
+      One honest difference: if a home domain’s TOML can’t be fetched from a browser (CORS/network), it is
+      reported as unverified here instead of a mismatch. Full scoring, impersonation scans, watch mode,
+      MCP server, and on-chain memo anchoring live in the CLI/MCP — see the repo.</p>
+  </section>
+
+  <section class="card">
+    <h2>Benchmark — expected verdicts, labeled before running</h2>
+    <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>Asset</th><th>Expected</th><th>Issuer Control</th><th>Exit Liquidity</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>USDC (Circle)</td><td class="t-allow">ALLOW</td><td>85</td><td>100</td><td>TOML-verified, issuer locked, sell 1,000 → ~8,792 XLM, ~0.1% slippage</td></tr>
+        <tr><td>EURC (Circle)</td><td class="t-allow">ALLOW</td><td>85</td><td>98</td><td>TOML-verified, deep exit</td></tr>
+        <tr><td>PYUSD (Paxos)</td><td class="t-warn">WARN</td><td>60</td><td>85</td><td>Clawback on an identified issuer + ~7% exit slippage at 1,000 units</td></tr>
+        <tr><td>USDC look-alike</td><td class="t-deny">DENY</td><td>75</td><td>30</td><td>TOML mismatch, no SDEX bids, no XLM pool — no way out</td></tr>
+        <tr><td>TRAP (testnet, ours)</td><td class="t-deny">DENY</td><td>15</td><td>3</td><td>Anonymous clawback issuer, no home domain, no market</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="note">Live scores above move with the ledger; the table is the 23 Dec 2026 benchmark from the README.
+      Note PYUSD: one blended score would hide <i>why</i> it is risky — the two-axis split keeps issuer power
+      and exit quality visible separately.</p>
+  </section>
+
+  <section class="card">
+    <h2>Proof it runs on Stellar</h2>
+    <p class="note" style="font-size:14.5px;color:var(--text)">A canonical USDC decision memo, hashed and anchored
+      on Stellar testnet via <code>ManageData</code> — verify it yourself:</p>
+    <p style="word-break:break-all"><a href="https://stellar.expert/explorer/testnet/tx/ae9abad07830b9167be20f8b1474c0adc38e85dfeaa9f4e21b3a6ac7ca0db124">
+      ae9abad07830b9167be20f8b1474c0adc38e85dfeaa9f4e21b3a6ac7ca0db124</a></p>
+    <p class="note">Or from the CLI: <code>python -m orbitscope verify ae9abad07830b9167be20f8b1474c0adc38e85dfeaa9f4e21b3a6ac7ca0db124</code>.
+      The TRAP preset is a real testnet asset we issued (clawback + revocable, anonymous, no market) so the deny path is reproducible.</p>
+  </section>
+
+  <footer>
+    <p><a href="https://github.com/BangkitNovendy11/orbitscope">github.com/BangkitNovendy11/orbitscope</a> ·
+      MIT · Built for Stellar Hacks: Full Orbit (DoraHacks), December 2026.</p>
+    <p>Run the full tool: <code>git clone</code> the repo, then <code>python -m orbitscope demo</code> —
+      or let an agent call <code>check_asset</code> over MCP before it opens a trustline.
+      Scores are heuristics over public ledger data, not a guarantee: liquidity can vanish between the scan and your trade.</p>
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* OrbitScope browser demo — a faithful port of orbitscope/core.py scoring.
+   Data: public Horizon (mainnet/testnet) + issuer SEP-1 stellar.toml,
+   fetched directly from the browser. No API key, no build step. */
+
+const HORIZON = {
+  mainnet: "https://horizon.stellar.org",
+  testnet: "https://horizon-testnet.stellar.org",
+};
+/* Issuers verified against the issuer's own SEP-1 stellar.toml home domain. */
+const KNOWN_ISSUERS = {
+  "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN": "circle.com",
+  "EURC:GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2": "circle.com",
+  "PYUSD:GDQE7IXJ4HUHV6RQHIUPRJSEZE4DRS5WY577O2FY6YQ5LVWZ7JZTU2V5": "token-metadata.paxos.com",
+};
+const PRESETS = [
+  { name: "USDC · Circle", hint: 'real one · expect <span class="exp-allow">ALLOW</span>', network: "mainnet",
+    asset: "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN" },
+  { name: "EURC · Circle", hint: 'expect <span class="exp-allow">ALLOW</span>', network: "mainnet",
+    asset: "EURC:GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2" },
+  { name: "PYUSD · Paxos", hint: 'clawback, identified · expect <span class="exp-warn">WARN</span>', network: "mainnet",
+    asset: "PYUSD:GDQE7IXJ4HUHV6RQHIUPRJSEZE4DRS5WY577O2FY6YQ5LVWZ7JZTU2V5" },
+  { name: "USDC look-alike", hint: 'same code, wrong issuer · expect <span class="exp-deny">DENY</span>', network: "mainnet",
+    asset: "USDC:GAVU7F5JQFKGWNJXAEML466TBS6J6APVWRWOVN5KWOTPBPMRFJF2NX5Y" },
+  { name: "TRAP · testnet", hint: 'our trap asset · expect <span class="exp-deny">DENY</span>', network: "testnet",
+    asset: "TRAP:GCBTSSXMGUML5GJG6JA4GYWQODLQUYHTYK235ZUHBEBLBEV3Z5GSWSAR" },
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fnum = (v, d=0) => { const n = parseFloat(v); return Number.isFinite(n) ? n : d; };
+const fmt = (n, d=2) => Number(n).toLocaleString("en-US", {minimumFractionDigits:d, maximumFractionDigits:d});
+const fmtInt = n => Number(n).toLocaleString("en-US");
+const clamp100 = n => Math.max(0, Math.min(100, n));
+
+async function hzGet(network, path, params) {
+  const url = new URL(HORIZON[network] + path);
+  for (const [k, v] of Object.entries(params || {})) url.searchParams.set(k, v);
+  let lastErr;
+  for (let i = 0; i < 3; i++) {           // retry transient failures, like core.py
+    try {
+      const r = await fetch(url, { headers: { "Accept": "application/json" } });
+      if (!r.ok) throw new Error("Horizon HTTP " + r.status);
+      return await r.json();
+    } catch (e) { lastErr = e; }
+  }
+  throw new Error("GET " + url.pathname + " failed: " + lastErr.message);
+}
+
+/* SEP-1 stellar.toml -> [[CURRENCIES]] code/issuer pairs.
+   Returns null when the browser could not fetch it (CORS/network),
+   [] when fetched but unparsable/empty. */
+async function fetchTomlCurrencies(homeDomain) {
+  if (!/^[A-Za-z0-9.-]+$/.test(homeDomain || "")) return [];
+  let text;
+  try {
+    const r = await fetch("https://" + homeDomain + "/.well-known/stellar.toml");
+    if (!r.ok) return null;
+    text = await r.text();
+  } catch (e) { return null; }
+  const out = [];
+  for (const block0 of text.split("[[CURRENCIES]]").slice(1)) {
+    const block = block0.split("[[")[0];
+    const code = block.match(/^\s*code\s*=\s*"([^"]+)"/m);
+    const issuer = block.match(/^\s*issuer\s*=\s*"([^"]+)"/m);
+    if (code && issuer) out.push({ code: code[1], issuer: issuer[1] });
+  }
+  return out;
+}
+
+/* Exit simulation: walk SDEX bids vs constant-product AMM pools (30 bp fee),
+   report the better venue. Port of simulate_exit() in core.py. */
+function simulateExit(amount, bids, pools, code, issuer) {
+  let remaining = amount, sdexOut = 0, levels = 0;
+  const bestBid = bids.length ? fnum(bids[0].price) : 0;
+  for (const bid of bids) {
+    if (remaining <= 0) break;
+    const take = Math.min(remaining, fnum(bid.amount));
+    sdexOut += take * fnum(bid.price);
+    remaining -= take; levels++;
+  }
+  const sdexFilled = amount - remaining;
+
+  let ammOut = 0, ammPool = null;
+  for (const pool of pools) {
+    const reserves = {};
+    for (const r of pool.reserves || []) reserves[r.asset] = fnum(r.amount);
+    const rAsset = reserves[code + ":" + issuer] || 0;
+    const rXlm = reserves["native"] || 0;
+    if (rAsset <= 0 || rXlm <= 0) continue;
+    const effective = amount * 0.997;     // 30 bp pool fee
+    const out = rXlm * effective / (rAsset + effective);
+    if (out > ammOut) { ammOut = out; ammPool = pool.id; }
+  }
+
+  const spot = bestBid || (amount && ammOut ? ammOut / amount : 0);
+  const sdexUsable = sdexFilled >= amount ? sdexOut : 0;
+  const bestOut = Math.max(sdexUsable, ammOut);
+  const venue = ammOut >= sdexUsable ? "amm" : "sdex";
+  const ideal = spot * amount;
+  const slippage = (ideal > 0 && bestOut > 0) ? (1 - bestOut / ideal) * 100 : null;
+  const round = (n, d) => Math.round(n * 10 ** d) / 10 ** d;
+  return {
+    sell_amount: amount,
+    spot_xlm_per_unit: spot ? round(spot, 8) : null,
+    sdex: { filled: round(sdexFilled, 4), xlm_out: round(sdexOut, 4),
+            levels_walked: levels, bid_levels: bids.length },
+    amm: { xlm_out: round(ammOut, 4), pool_id: ammPool },
+    best_venue: bestOut > 0 ? venue : null,
+    best_xlm_out: round(bestOut, 4),
+    slippage_pct_vs_spot: slippage !== null ? round(slippage, 3) : null,
+    fully_exitable: !!(bestOut > 0 && (venue === "amm" || sdexFilled >= amount)),
+  };
+}
+
+/* Two-axis scoring. Port of analyze() in core.py. */
+async function analyze(code, issuer, network, sellAmount) {
+  const findings = [];
+  const add = (c, sev, msg) => findings.push({ code: c, severity: sev, message: msg });
+
+  const [assetData, ledgerData] = await Promise.all([
+    hzGet(network, "/assets", { asset_code: code, asset_issuer: issuer, limit: 1 }),
+    hzGet(network, "/ledgers", { limit: 1, order: "desc" }).catch(() => null),
+  ]);
+  const ledger = ledgerData?._embedded?.records?.[0]?.sequence ?? null;
+  const record = assetData?._embedded?.records?.[0] || null;
+  if (!record) {
+    add("ASSET_NOT_FOUND", "deny", "No such asset on this network; do not open a trustline.");
+    return { code, issuer, network, ledger, control: 0, liquidity: 0, verdict: "deny",
+             findings, facts: {}, sim: simulateExit(sellAmount, [], [], code, issuer) };
+  }
+
+  const flags = record.flags || {};
+  const trustlines = parseInt(record.accounts?.authorized || 0, 10);
+  const supply = fnum(record.balances?.authorized);
+  const issuerAcct = await hzGet(network, "/accounts/" + issuer).catch(() => ({}));
+  const homeDomain = issuerAcct.home_domain || null;
+  const signers = issuerAcct.signers || [];
+  const thresholds = issuerAcct.thresholds || {};
+  const master = signers.find(s => s.key === issuer);
+  const masterWeight = master ? parseInt(master.weight, 10) : null;
+  const toml = homeDomain ? await fetchTomlCurrencies(homeDomain) : [];
+  const tomlUnreachable = toml === null;
+  const tomlMatch = !tomlUnreachable && toml.some(c => c.code === code && c.issuer === issuer);
+  const knownDomain = KNOWN_ISSUERS[code + ":" + issuer] || null;
+
+  /* ---- Issuer Control (100 = issuer can do least) ---- */
+  let control = 100;
+  if (flags.auth_clawback_enabled) {
+    if ((homeDomain && tomlMatch) || (tomlUnreachable && knownDomain)) {
+      control -= 15;
+      add("CLAWBACK_IDENTIFIED_ISSUER", "warn",
+        "Clawback enabled, but issuer is identified via home domain + SEP-1 TOML; " +
+        "common for regulated stablecoins/RWA, still a seizure capability.");
+    } else {
+      control -= 40;
+      add("CLAWBACK_ANONYMOUS_ISSUER", "deny",
+        "Clawback enabled and issuer is not identified (no matching home domain/TOML): " +
+        "the issuer can take tokens back.");
+    }
+  }
+  if (flags.auth_revocable) {
+    control -= 15;
+    add("AUTH_REVOCABLE", "warn", "Issuer can revoke trustline authorization (freeze your balance).");
+  }
+  if (flags.auth_required) {
+    control -= 10;
+    add("AUTH_REQUIRED", "warn", "Trustlines need issuer approval; exit can be gated.");
+  }
+  if (flags.auth_immutable) {
+    add("AUTH_IMMUTABLE", "info", "Issuer flags are immutable; control settings cannot be tightened later.");
+  }
+  if (!homeDomain) {
+    control -= 20;
+    add("NO_HOME_DOMAIN", "warn", "Issuer account has no home_domain; no SEP-1 identity to verify.");
+  } else if (tomlUnreachable) {
+    /* Browser-only deviation, disclosed in the UI: core.py would score this
+       as TOML_MISMATCH (-15); a CORS-blocked fetch is not evidence of mismatch. */
+    add("TOML_UNVERIFIED_IN_BROWSER", "warn",
+      "home_domain " + homeDomain + " set, but its stellar.toml could not be fetched from this browser " +
+      "(CORS/network), so identity is unverified here. The CLI verifies it directly.");
+  } else if (!tomlMatch) {
+    control -= 15;
+    add("TOML_MISMATCH", "warn",
+      "home_domain " + homeDomain + " set, but its stellar.toml does not list this code+issuer.");
+  } else {
+    add("TOML_VERIFIED", "info", "SEP-1 stellar.toml at " + homeDomain + " lists this exact code+issuer.");
+  }
+  if (knownDomain) {
+    add("KNOWN_ISSUER", "info", "Issuer matches the known " + code + " issuer (" + knownDomain + ").");
+  }
+  if (masterWeight === 0) {
+    add("ISSUER_LOCKED", "info", "Master key weight is 0; issuer account is locked, supply cannot grow.");
+  } else if (signers.length <= 1 && (thresholds.med_threshold || 0) <= 1) {
+    control -= 10;
+    add("SINGLE_KEY_ISSUER", "warn", "Single signer with low thresholds; one compromised key controls the asset.");
+  }
+  control = clamp100(control);
+
+  /* ---- Exit Liquidity ---- */
+  const atype = code.length <= 4 ? "credit_alphanum4" : "credit_alphanum12";
+  const [book, poolsData] = await Promise.all([
+    hzGet(network, "/order_book", {
+      selling_asset_type: atype, selling_asset_code: code, selling_asset_issuer: issuer,
+      buying_asset_type: "native", limit: 50,
+    }),
+    hzGet(network, "/liquidity_pools", { reserves: code + ":" + issuer + ",native", limit: 20 }),
+  ]);
+  const bids = book.bids || [], asks = book.asks || [];
+  const pools = poolsData?._embedded?.records || [];
+  let poolXlm = 0;
+  for (const p of pools) for (const r of p.reserves || [])
+    if (r.asset === "native") poolXlm += fnum(r.amount);
+  const poolTrustlines = pools.map(p => parseInt(fnum(p.total_trustlines), 10));
+  const sim = simulateExit(sellAmount, bids, pools, code, issuer);
+
+  let liquidity = 0;
+  liquidity += trustlines ? Math.min(30, Math.trunc(10 * Math.log10(trustlines + 1))) : 0;
+  liquidity += poolXlm ? Math.min(30, Math.trunc(8 * Math.log10(poolXlm + 1))) : 0;
+  liquidity += Math.min(20, bids.length);
+  if (sim.fully_exitable && (sim.slippage_pct_vs_spot ?? 99) < 2) liquidity += 20;
+  else if (sim.fully_exitable) liquidity += 10;
+  liquidity = clamp100(liquidity);
+
+  if (trustlines < 100) {
+    add("FEW_TRUSTLINES", "warn", "Only " + trustlines + " authorized trustlines; holder base is tiny.");
+  }
+  if (!bids.length && poolXlm === 0) {
+    add("NO_EXIT", "deny", "No SDEX bids and no XLM liquidity pool: there is currently no way out.");
+  } else if (!sim.fully_exitable) {
+    add("THIN_EXIT", "warn",
+      "Selling " + sellAmount + " units cannot fully fill on SDEX and AMM output is poor.");
+  }
+  if (pools.length && Math.max(0, ...poolTrustlines) <= 2) {
+    add("LP_CONCENTRATED", "warn", "Largest XLM pool has <=2 LP trustlines; one LP can pull the liquidity.");
+  }
+  if (supply > 0 && trustlines > 0 && supply / Math.max(trustlines, 1) > 1e9) {
+    add("SUPPLY_TRUSTLINE_MISMATCH", "warn",
+      "Huge issued supply against few trustlines; classic look-alike/spam pattern.");
+  }
+
+  /* ---- Verdict ---- */
+  const severities = new Set(findings.map(x => x.severity));
+  let verdict;
+  if (severities.has("deny") || control < 35 || liquidity < 15) verdict = "deny";
+  else if (control < 70 || liquidity < 50) verdict = "warn";
+  else verdict = "allow";
+
+  const facts = {
+    trustlines_authorized: trustlines,
+    supply_authorized: supply,
+    flags, home_domain: homeDomain, toml_match: tomlMatch,
+    known_issuer: !!knownDomain, signers: signers.length, master_weight: masterWeight,
+    num_liquidity_pools: record.num_liquidity_pools ?? null,
+    num_contracts: record.num_contracts ?? null,
+    contract_id: record.contract_id ?? null,
+    pool_xlm_reserve_total: Math.round(poolXlm * 100) / 100,
+    sdex_bid_levels: bids.length, sdex_ask_levels: asks.length,
+  };
+  return { code, issuer, network, ledger, control, liquidity, verdict, findings, facts, sim };
+}
+
+/* ---- UI ---- */
+const presetsEl = $("presets");
+PRESETS.forEach((p, i) => {
+  const b = document.createElement("button");
+  b.className = "preset"; b.type = "button";
+  b.innerHTML = '<span class="name">' + esc(p.name) + '</span><span class="hint">' + p.hint + "</span>";
+  b.addEventListener("click", () => {
+    document.querySelectorAll(".preset").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    $("asset").value = p.asset;
+    $("network").value = p.network;
+    run();
+  });
+  if (i === 0) b.classList.add("active");
+  presetsEl.appendChild(b);
+});
+
+function scoreColor(n) { return n >= 70 ? "var(--allow)" : n >= 40 ? "var(--warn)" : "var(--deny)"; }
+
+function render(r) {
+  $("result").style.display = "block";
+  $("r-asset").textContent = r.code + ":" + r.issuer;
+  $("r-meta").textContent = r.network + (r.ledger ? " · ledger " + fmtInt(r.ledger) : "") +
+    " · live from " + HORIZON[r.network].replace("https://", "");
+  const pill = $("r-verdict");
+  pill.textContent = r.verdict.toUpperCase();
+  pill.className = "pill " + r.verdict;
+
+  $("r-control").textContent = r.control;
+  $("r-liquidity").textContent = r.liquidity;
+  for (const [bar, val] of [["r-control-bar", r.control], ["r-liquidity-bar", r.liquidity]]) {
+    const el = $(bar); el.style.width = val + "%"; el.style.background = scoreColor(val);
+  }
+
+  const s = r.sim;
+  $("s-sell").textContent = fmt(s.sell_amount, s.sell_amount % 1 ? 4 : 0) + " " + r.code;
+  $("s-spot").textContent = s.spot_xlm_per_unit
+    ? "spot " + fmt(s.spot_xlm_per_unit, 6) + " XLM / unit" : "no spot price — no bids, no pool";
+  $("s-best").textContent = s.best_xlm_out > 0 ? fmt(s.best_xlm_out) + " XLM" : "0 XLM";
+  $("s-venue").textContent = s.best_venue
+    ? "via " + (s.best_venue === "sdex" ? "SDEX order book" : "AMM liquidity pool")
+    : "no venue can fill this exit";
+  $("s-slip").textContent = s.slippage_pct_vs_spot !== null ? fmt(s.slippage_pct_vs_spot, 3) + "%" : "—";
+  $("s-fill").textContent = s.fully_exitable ? "fully exitable at this size" : "not fully exitable at this size";
+  $("s-sdex").textContent = fmt(s.sdex.xlm_out) + " XLM";
+  $("s-sdex-d").textContent = "fills " + fmt(s.sdex.filled, 4) + " / " + fmt(s.sell_amount, 4) +
+    " across " + s.sdex.levels_walked + " of " + s.sdex.bid_levels + " bid levels";
+  $("s-amm").textContent = fmt(s.amm.xlm_out) + " XLM";
+  $("s-amm-d").textContent = s.amm.pool_id
+    ? "best pool " + s.amm.pool_id.slice(0, 10) + "… · pool XLM reserves " +
+      fmt(r.facts.pool_xlm_reserve_total ?? 0) + " XLM"
+    : "no XLM pool for this asset";
+
+  $("r-findings").innerHTML = r.findings.map(x =>
+    '<li><span class="sev ' + x.severity + '">' + x.severity.toUpperCase() + "</span>" +
+    '<span class="code">' + esc(x.code) + "</span> — " + esc(x.message) + "</li>").join("");
+
+  const fl = r.facts.flags || {};
+  const flagStr = ["auth_required","auth_revocable","auth_immutable","auth_clawback_enabled"]
+    .filter(k => fl[k]).join(", ") || "none";
+  const rows = [
+    ["Trustlines (authorized)", r.facts.trustlines_authorized !== undefined ? fmtInt(r.facts.trustlines_authorized) : "—"],
+    ["Supply (authorized)", r.facts.supply_authorized !== undefined ? fmt(r.facts.supply_authorized, 2) : "—"],
+    ["Issuer flags on", flagStr],
+    ["Home domain", r.facts.home_domain || "—"],
+    ["SEP-1 TOML lists code+issuer", r.facts.toml_match ? "yes" : "no"],
+    ["Known issuer registry", r.facts.known_issuer ? "yes" : "no"],
+    ["Signers / master weight", (r.facts.signers ?? "—") + " / " + (r.facts.master_weight ?? "—")],
+    ["Liquidity pools (total)", r.facts.num_liquidity_pools ?? "—"],
+    ["XLM pool reserves", r.facts.pool_xlm_reserve_total !== undefined ? fmt(r.facts.pool_xlm_reserve_total) + " XLM" : "—"],
+    ["SDEX bid / ask levels", (r.facts.sdex_bid_levels ?? "—") + " / " + (r.facts.sdex_ask_levels ?? "—")],
+  ];
+  $("r-facts").innerHTML = rows.map(([k, v]) =>
+    '<div><span class="fk">' + esc(k) + '</span><span class="fv">' + esc(v) + "</span></div>").join("");
+
+  $("r-json").textContent = JSON.stringify({
+    asset: r.code + ":" + r.issuer, network: r.network, ledger: r.ledger,
+    issuer_control_score: r.control, exit_liquidity_score: r.liquidity,
+    verdict: r.verdict, reason_codes: r.findings.map(x => x.code),
+    findings: r.findings, facts: r.facts, exit_simulation: r.sim,
+    source: "browser demo — full scoring in CLI/MCP",
+  }, null, 2);
+}
+
+let running = false;
+async function run() {
+  if (running) return;
+  const raw = $("asset").value.trim();
+  const network = $("network").value;
+  const amount = fnum($("amount").value, NaN);
+  const err = $("err"); err.style.display = "none";
+  const m = raw.match(/^([A-Za-z0-9]{1,12}):(G[A-Z2-7]{55})$/);
+  if (!m) {
+    err.textContent = "Enter an asset as CODE:ISSUER — code 1–12 alphanumeric characters, issuer a 56-character Stellar account (G…).";
+    err.style.display = "block"; return;
+  }
+  if (!(amount > 0)) {
+    err.textContent = "Sell amount must be a positive number.";
+    err.style.display = "block"; return;
+  }
+  running = true;
+  $("run").disabled = true;
+  $("status").textContent = "Fetching " + m[1] + " from " + HORIZON[network] + " …";
+  try {
+    const r = await analyze(m[1], m[2], network, amount);
+    render(r);
+    $("status").textContent = "Done — " + r.code + " on " + network + ": " + r.verdict.toUpperCase() +
+      " (Issuer Control " + r.control + ", Exit Liquidity " + r.liquidity + "). " +
+      "Scores are live; liquidity can change between scan and trade.";
+  } catch (e) {
+    err.textContent = "Could not fetch live data: " + e.message +
+      " — check the asset/network and try again. (Nothing was scored.)";
+    err.style.display = "block";
+    $("status").textContent = "";
+  } finally {
+    running = false;
+    $("run").disabled = false;
+  }
+}
+$("run").addEventListener("click", run);
+$("asset").addEventListener("keydown", e => { if (e.key === "Enter") run(); });
+$("amount").addEventListener("keydown", e => { if (e.key === "Enter") run(); });
+run(); /* real USDC on load */
+</script>
+</body>
+</html>
