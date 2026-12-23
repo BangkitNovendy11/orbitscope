@@ -2,7 +2,6 @@
 
 # OrbitScope
 
-[![tests](https://github.com/BangkitNovendy11/orbitscope/actions/workflows/tests.yml/badge.svg)](https://github.com/BangkitNovendy11/orbitscope/actions/workflows/tests.yml)
 
 **Can you get out, and is this asset the real one?**
 
